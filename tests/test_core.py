@@ -24,5 +24,15 @@ class GgufTests(unittest.TestCase):
         self.assertEqual(estimate_tensor_bytes([1024], 0), 4096)
         self.assertGreater(estimate_tensor_bytes([1024], 12), 0)
 
+    def test_file_backed_inspection(self):
+        from gguf_lens.core import inspect_gguf
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "model.gguf")
+            path.write_bytes(b"")
+            with self.assertRaises(ValueError):
+                inspect_gguf(path)
+            path.write_bytes(self.minimal() + bytes(8192))
+            self.assertEqual(inspect_gguf(path), inspect_bytes(self.minimal()))
+
 if __name__ == "__main__":
     unittest.main()

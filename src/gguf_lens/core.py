@@ -1,5 +1,7 @@
 import json
 import os
+import os
+import mmap
 import struct
 
 VALUE_FORMATS = {
@@ -90,7 +92,10 @@ def inspect_bytes(data):
 
 def inspect_gguf(path):
     with open(path, "rb") as handle:
-        return inspect_bytes(handle.read())
+        if os.fstat(handle.fileno()).st_size < 24:
+            raise ValueError("not a GGUF file")
+        with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            return inspect_bytes(data)
 
 
 def summarize(report):
